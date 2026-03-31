@@ -1,32 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import type Produto from './models/Produto';
 
-const produtoTxt = ref('')
-const ordenacao = ref('C')
-const produtos = ref(['Monitor', 'Mouse', 'Teclado'])
+const produto = ref({} as Produto)
+const lista = ref([] as Produto[])
 
-function adicionarProduto() {
-  produtos.value.push(produtoTxt.value)
-  produtoTxt.value = ''
-  ordenaLista()
-}
-
-function ordenaLista() {
-  if (ordenacao.value == 'C') {
-    produtos.value.sort((a, b) => a.localeCompare(b))
-  } else {
-    produtos.value.sort((a, b) => b.localeCompare(a))
-  }
-}
-
-function excluir(nome: string) {
-  // exemplo splice
-  const index = produtos.value.indexOf(nome)
-  if (index > -1) {
-    produtos.value.splice(index, 1)
-  }
-  // exemplo filter
-  // produtos.value = produtos.value.filter(prod => prod !== nome)
+function salvaProduto() {
+  lista.value.push(produto.value)
+  produto.value = {} as Produto
 }
 </script>
 
@@ -34,42 +15,26 @@ function excluir(nome: string) {
   <div class="container">
     <div class="row">
       <div class="col">
-        <div class="mb-3">
-          <label class="form-label">Produto</label>
-          <input type="text" class="form-control" v-model="produtoTxt">
-        </div>
-        <div>
-          <button @click="adicionarProduto" class="btn btn-primary">Inserir</button>
-        </div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col">
-        <label class="form-label">Ordenação</label>
-        <select @change="ordenaLista" class="form-select" v-model="ordenacao">
-          <option value="C">Crescente</option>
-          <option value="D">Decrescente</option>
-        </select>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col">
-        <table class="table">
-          <thead>
-            <tr>
-              <th colspan="3">Produto</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in produtos" :key="item">
-              <td colspan="3">{{ item }}</td>
-              <td>
-                <button @click="excluir(item)" class="btn btn-danger">Excluir</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <form @submit.prevent="salvaProduto">
+          <div class="mb-3">
+            <label for="nome" class="form-label">Nome</label>
+            <input v-model="produto.nome" type="text" class="form-control" id="nome">
+          </div>
+          <div class="mb-3">
+            <label for="preco" class="form-label">Preço</label>
+            <input v-model="produto.preco" type="number" class="form-control" id="preco">
+          </div>
+          <div class="mb-3">
+            <label for="desc" class="form-label">Descrição</label>
+            <input v-model="produto.descricao" type="text" class="form-control" id="desc">
+          </div>
+          <button type="submit" class="btn btn-primary">Enviar</button>
+        </form>
+        <ol>
+          <li v-for="item in lista" :key="item.nome">
+            {{ item.nome }} - R$ {{ item.preco }} - {{ item.descricao }}
+          </li>
+        </ol>
       </div>
     </div>
   </div>
